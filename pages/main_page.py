@@ -2,7 +2,7 @@ from locators.main_page_locators import MainPageLocators
 from selenium.webdriver.support import expected_conditions as EC
 from locators.logo_locators import LogoLocators
 from pages.base_page import BasePage
-from urls import MAIN_URL
+from urls import MAIN_URL, DZEN_URL
 import allure
 
 
@@ -10,29 +10,24 @@ class MainPage(BasePage):
 
     @allure.step('Принять куки')
     def accept_cookies(self):
-        try:
-            cookie_btn = self.driver.find_element(*MainPageLocators.COOKIE_ACCEPT_BUTTON)
+        cookie_btn = self.find_element_optional(MainPageLocators.COOKIE_ACCEPT_BUTTON)
+        if cookie_btn:
             cookie_btn.click()
-        except:
-            pass
 
     @allure.step('Нажать на вопрос с индексом {index}')
     def click_question_by_index(self, index):
         locator = MainPageLocators.QUESTION_BUTTONS[index]
-        button = self.find_element_present(locator)  # ищем в DOM без ожидания видимости
-        self.driver.execute_script("arguments[0].scrollIntoView();", button)
-        # Ждем кликабельности, затем кликаем через
-        self.wait.until(EC.element_to_be_clickable(button))
-        self.driver.execute_script("arguments[0].click();", button)
+        button = self.find_element_present(locator)
+        self.scroll_to_element_present(button)
+        self.wait_for_clickable(button)
+        self.js_click(button)
 
     @allure.step('Получить текст ответа на вопрос с индексом {index}')
     def get_answer_text_by_index(self, index):
         panel_locator = MainPageLocators.ANSWER_PANELS[index]
-        # Ищем панель в DOM, скроллим к ней
         panel = self.find_element_present(panel_locator)
-        self.driver.execute_script("arguments[0].scrollIntoView();", panel)
-        # Ждем, пока ответ станет видимым
-        self.wait.until(EC.visibility_of(panel))
+        self.scroll_to_element_present(panel)
+        self.wait_for_visibility(panel)
         return panel.text
 
     @allure.step('Нажать кнопку "Заказать" вверху')
@@ -55,36 +50,13 @@ class MainPage(BasePage):
 
     @allure.step('Проверить, что открыта главная страница Самоката')
     def is_main_page_opened(self):
-        # Сравниваем текущий URL без завершающего слеша с ожидаемым
-        return self.driver.current_url.rstrip('/') == MAIN_URL
+        return self.get_current_url().rstrip('/') == MAIN_URL
 
     
-    @allure.step('Нажать на вопрос: {question_text}')
-    def click_question(self, question_text):
-        locator = (
-            MainPageLocators.QUESTION_ITEM[0],
-            MainPageLocators.QUESTION_ITEM[1].format(question_text=question_text)
-        )
-        # Ищем вопрос без требования видимости
-        question_block = self.find_element_present(locator)
-        # Скроллим весь блок вопроса
-        self.driver.execute_script("arguments[0].scrollIntoView();", question_block)
-        # Ищем кнопку внутри ( видимую)
-        button = question_block.find_element(*MainPageLocators.QUESTION_BUTTON)
-        # Клик через JavaScript, чтобы избежать перекрытия
-        self.driver.execute_script("arguments[0].click();", button)
+    @allure.step('Дождаться появления URL Дзена')
+    def wait_for_dzen_url(self):
+        self.wait_for_url_contains(DZEN_URL)
 
-    @allure.step('Получить текст ответа на вопрос: {question_text}')
-    def get_answer_text(self, question_text):
-        locator = (
-            MainPageLocators.QUESTION_ITEM[0],
-            MainPageLocators.QUESTION_ITEM[1].format(question_text=question_text)
-        )
-        # Сначала ищем вопрос по присутствию, скроллим
-        question_block = self.find_element_present(locator)
-        self.driver.execute_script("arguments[0].scrollIntoView();", question_block)
-        # Ищем ответ внутри (после скролла - видим)
-        answer = question_block.find_element(*MainPageLocators.ANSWER_PANEL)
-        # Ждем, пока ответ станет видимым (анимация)
-        self.wait.until(EC.visibility_of(answer))
-        return answer.text
+    @allure.step('Проверить, что текущий URL – Дзен')
+    def is_dzen_url(self):
+        return self.is_url_contains(DZEN_URL)

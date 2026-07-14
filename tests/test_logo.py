@@ -1,5 +1,5 @@
 import allure
-from urls import MAIN_URL, DZEN_URL
+from urls import MAIN_URL
 from pages.main_page import MainPage
 
 @allure.feature('Логотипы')
@@ -21,5 +21,5 @@ class TestLogo:
         main_page.accept_cookies()
         main_page.click_logo_yandex()
         main_page.switch_to_new_window()
-        main_page.wait.until(lambda d: DZEN_URL in d.current_url)
-        assert DZEN_URL in driver.current_url, "Не открылась главная страница Дзена в новой вкладке"
+        main_page.wait_for_dzen_url()
+        assert main_page.is_dzen_url(), "Не открылась главная страница Дзена в новой вкладке"
