@@ -1,0 +1,30 @@
+# Виртуальное окружение
+venv/
+env/
+.venv/
+
+# Python-кэш и скомпилированные файлы
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Настройки IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Файлы операционной системы
+.DS_Store
+Thumbs.db
+
+# Allure-отчёты (если не надо хранить в репозитории)
+allure_results/
+
+# Логи и временные файлы
+*.log
+geckodriver.log
+
+# Драйвер браузера (если лежит в проекте)
+geckodriver
+geckodriver.exe
